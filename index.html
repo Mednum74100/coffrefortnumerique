@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Le Coffre Numérique — Atelier Numérique Seniors</title>
+  <!-- Chargement de Tailwind CSS pour une mise en page fluide, moderne et accessible -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Police Inter très lisible -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    /* Paramètres typographiques confort senior : grande taille et fort contraste */
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 19px;
+      line-height: 1.6;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+
+    /* Règles d'impression dédiées à la Fiche Mémo */
+    @media print {
+      body {
+        background-color: #ffffff !important;
+        color: #000000 !important;
+        font-size: 15pt !important;
+        line-height: 1.5 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      #section-memo {
+        display: block !important;
+        box-shadow: none !important;
+        border: 2px solid #1e293b !important;
+        padding: 1.5cm !important;
+        margin: 0 !important;
+        width: 100% !important;
+      }
+      .print-break-avoid {
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Bandeau d'en-tête sobre et rassurant -->
+  <header class="bg-slate-900 text-white py-5 px-4 shadow-md no-print">
+    <div class="max-w-4xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-3 text-center sm:text-left">
+        <!-- Icône Coffre SVG -->
+        <div class="bg-amber-400 text-slate-950 p-3 rounded-2xl shrink-0" aria-hidden="true">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Le Coffre Numérique</h1>
+          <p class="text-slate-200 text-base sm:text-lg">Atelier découverte &amp; entraide — Sans chronomètre, à votre rythme</p>
+        </div>
+      </div>
+
+      <!-- Sélecteur de taille de texte pour un confort visuel immédiat -->
+      <div class="flex items-center gap-2 bg-slate-800 p-1.5 rounded-xl border border-slate-700" role="group" aria-label="Taille du texte">
+        <span class="text-sm text-slate-300 px-2 font-medium">Texte :</span>
+        <button type="button" onclick="setTextSize('normal')" id="btn-size-normal" class="px-3 py-1.5 rounded-lg text-base font-bold bg-amber-400 text-slate-950 transition">A</button>
+        <button type="button" onclick="setTextSize('large')" id="btn-size-large" class="px-3 py-1.5 rounded-lg text-xl font-bold text-white hover:bg-slate-700 transition">A+</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Barre de navigation principale à 3 grands onglets -->
+  <nav class="bg-white border-b-2 border-slate-200 sticky top-0 z-20 shadow-sm no-print" aria-label="Navigation principale">
+    <div class="max-w-4xl mx-auto px-4 py-3 grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <button type="button" id="tab-cartes" onclick="switchTab('cartes')"
+        class="tab-btn flex items-center justify-center gap-2.5 py-3.5 px-4 rounded-xl font-bold text-lg border-2 border-blue-800 bg-blue-800 text-white shadow-sm transition focus:outline-none focus:ring-4 focus:ring-blue-300">
+        <span>1. Les 6 Cartes-Défis</span>
+      </button>
+      <button type="button" id="tab-coffre" onclick="switchTab('coffre')"
+        class="tab-btn flex items-center justify-center gap-2.5 py-3.5 px-4 rounded-xl font-bold text-lg border-2 border-slate-300 bg-slate-50 text-slate-900 hover:bg-slate-100 transition focus:outline-none focus:ring-4 focus:ring-blue-300">
+        <span>2. Coffre d'Entraînement</span>
+      </button>
+      <button type="button" id="tab-memo" onclick="switchTab('memo')"
+        class="tab-btn flex items-center justify-center gap-2.5 py-3.5 px-4 rounded-xl font-bold text-lg border-2 border-slate-300 bg-slate-50 text-slate-900 hover:bg-slate-100 transition focus:outline-none focus:ring-4 focus:ring-blue-300">
+        <span>3. Fiche Mémo</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Zone de notification douce (remplace alert()) -->
+  <div id="toast-banner" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-emerald-800 text-white px-6 py-4 rounded-2xl shadow-xl border-2 border-emerald-300 font-bold text-lg flex items-center gap-3 no-print" role="status" aria-live="polite">
+    <span aria-hidden="true">✓</span>
+    <span id="toast-message">Action effectuée</span>
+  </div>
+
+  <!-- Conteneur principal -->
+  <main class="flex-1 max-w-4xl w-full mx-auto px-4 py-6 sm:py-8">
+
+    <!-- ===================================================================
+         ONGLET 1 : LES 6 CARTES-DÉFIS
+    ==================================================================== -->
+    <section id="section-cartes" class="space-y-6">
+
+      <!-- Barre de progression par pastilles numérotées -->
+      <div class="bg-white p-4 sm:p-5 rounded-2xl border-2 border-slate-200 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
+          <span class="font-bold text-slate-700">Choisissez une carte-défi :</span>
+          <span id="card-step-badge" class="inline-block bg-blue-100 text-blue-950 font-bold px-3.5 py-1 rounded-full text-base">
+            Étape 1 sur 4
+          </span>
+        </div>
+        <div class="grid grid-cols-6 gap-2 sm:gap-3" role="tablist" aria-label="Numéros des cartes">
+          <button type="button" onclick="goToCard(0)" id="pill-0" class="card-pill py-3 rounded-xl font-extrabold text-xl border-2 border-blue-800 bg-blue-800 text-white transition">1</button>
+          <button type="button" onclick="goToCard(1)" id="pill-1" class="card-pill py-3 rounded-xl font-extrabold text-xl border-2 border-slate-300 bg-slate-50 text-slate-900 hover:bg-slate-100 transition">2</button>
+          <button type="button" onclick="goToCard(2)" id="pill-2" class="card-pill py-3 rounded-xl font-extrabold text-xl border-2 border-slate-300 bg-slate-50 text-slate-900 hover:bg-slate-100 transition">3</button>
+          <button type="button" onclick="goToCard(3)" id="pill-3" class="card-pill py-3 rounded-xl font-extrabold text-xl border-2 border-slate-300 bg-slate-50 text-slate-900 hover:bg-slate-100 transition">4</button>
+          <button type="button" onclick="goToCard(4)" id="pill-4" class="card-pill py-3 rounded-xl font-extrabold text-xl border-2 border-slate-300 bg-slate-50 text-slate-900 hover:bg-slate-100 transition">5</button>
+          <button type="button" onclick="goToCard(5)" id="pill-5" class="card-pill py-3 rounded-xl font-extrabold text-xl border-2 border-slate-300 bg-slate-50 text-slate-900 hover:bg-slate-100 transition">6</button>
+        </div>
+      </div>
+
+      <!-- Conteneur dynamique de la carte active -->
+      <article id="card-container" class="bg-white rounded-3xl border-2 border-slate-300 shadow-md overflow-hidden">
+        <!-- Le contenu de la carte sélectionnée est injecté ici par JavaScript -->
+      </article>
+
+      <!-- Boutons Précédent / Suivant bien visibles -->
+      <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 pt-2">
+        <button type="button" id="btn-prev-card" onclick="prevCard()"
+          class="py-4 px-6 rounded-2xl font-bold text-lg border-2 border-slate-400 bg-white text-slate-900 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed transition flex items-center justify-center gap-2">
+          <span>← Carte précédente</span>
+        </button>
+        <button type="button" id="btn-next-card" onclick="nextCard()"
+          class="py-4 px-6 rounded-2xl font-bold text-lg border-2 border-blue-800 bg-blue-800 text-white hover:bg-blue-900 disabled:opacity-40 disabled:cursor-not-allowed transition flex items-center justify-center gap-2 shadow-sm">
+          <span>Carte suivante →</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         ONGLET 2 : COFFRE D'ENTRAÎNEMENT FICTIF
+    ==================================================================== -->
+    <section id="section-coffre" class="hidden space-y-6">
+      <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-5 flex items-start gap-4">
+        <span class="text-2xl shrink-0" aria-hidden="true">🛡️</span>
+        <div>
+          <h2 class="font-bold text-amber-950 text-xl">Espace d'entraînement 100 % fictif</h2>
+          <p class="text-amber-950 mt-1">
+            Ce simulateur permet de s'exercer à ouvrir un gestionnaire de mots de passe et à copier un code sans aucun risque. Aucune donnée personnelle réelle n'est utilisée.
+          </p>
+        </div>
+      </div>
+
+      <!-- État 1 : Coffre verrouillé -->
+      <div id="vault-locked" class="bg-white rounded-3xl border-2 border-slate-300 p-6 sm:p-8 shadow-md space-y-6">
+        <div class="text-center max-w-xl mx-auto space-y-3">
+          <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-slate-900 text-amber-400 mx-auto" aria-hidden="true">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-9 w-9" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+            </svg>
+          </div>
+          <h3 class="text-2xl font-extrabold text-slate-900">Le coffre est actuellement fermé</h3>
+          <p class="text-slate-700">
+            Pour ouvrir tous vos codes d'un seul coup, il suffit de saisir le <strong>mot de passe maître</strong> d'entraînement ci-dessous.
+          </p>
+        </div>
+
+        <!-- Aide visuelle : le mot de passe maître fictif est affiché clairement -->
+        <div class="bg-blue-50 border-2 border-blue-200 rounded-2xl p-5 max-w-xl mx-auto text-center space-y-2">
+          <p class="text-base font-semibold text-blue-950">Mot de passe maître à recopier pour l'exercice :</p>
+          <p class="text-2xl font-mono font-extrabold text-blue-900 bg-white py-2.5 px-4 rounded-xl border border-blue-300 select-all inline-block">
+            Soleil-Montagne-2026!
+          </p>
+          <div>
+            <button type="button" onclick="fillMasterPassword()" class="text-base font-bold text-blue-800 underline hover:text-blue-950 pt-1">
+              Remplir automatiquement pour moi
+            </button>
+          </div>
+        </div>
+
+        <form onsubmit="unlockVault(event)" class="max-w-xl mx-auto space-y-4">
+          <div>
+            <label for="master-pwd-input" class="block font-bold text-slate-900 mb-2">
+              Tapez le mot de passe maître :
+            </label>
+            <div class="flex flex-col sm:flex-row gap-3">
+              <input type="text" id="master-pwd-input" autocomplete="off" spellcheck="false"
+                placeholder="Ex. Soleil-Montagne-2026!"
+                class="flex-1 px-4 py-3.5 rounded-xl border-2 border-slate-400 text-xl font-mono focus:border-blue-800 focus:outline-none focus:ring-4 focus:ring-blue-200">
+              <button type="submit"
+                class="py-3.5 px-6 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold text-lg shadow-sm transition">
+                Ouvrir le coffre
+              </button>
+            </div>
+          </div>
+          <p id="vault-error" class="hidden text-red-800 bg-red-50 border-2 border-red-300 rounded-xl p-3.5 font-semibold">
+            Ce n'est pas tout à fait le bon code. Vérifiez les majuscules, les tirets et le point d'exclamation : <span class="font-mono">Soleil-Montagne-2026!</span>
+          </p>
+        </form>
+      </div>
+
+      <!-- État 2 : Coffre déverrouillé -->
+      <div id="vault-unlocked" class="hidden bg-white rounded-3xl border-2 border-emerald-600 p-6 sm:p-8 shadow-md space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b-2 border-slate-200">
+          <div class="flex items-center gap-3">
+            <span class="bg-emerald-100 text-emerald-900 p-2.5 rounded-xl font-extrabold text-xl" aria-hidden="true">🔓</span>
+            <div>
+              <h3 class="text-2xl font-extrabold text-emerald-950">Coffre ouvert !</h3>
+              <p class="text-slate-700">Voici vos 4 fiches d'entraînement.</p>
+            </div>
+          </div>
+          <button type="button" onclick="lockVault()"
+            class="py-3 px-5 rounded-xl border-2 border-slate-400 bg-slate-100 hover:bg-slate-200 text-slate-900 font-bold text-base transition">
+            🔒 Refermer le coffre
+          </button>
+        </div>
+
+        <!-- Liste des 4 entrées fictives -->
+        <div id="vault-entries-list" class="grid grid-cols-1 gap-4">
+          <!-- Injecté par JavaScript -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         ONGLET 3 : FICHE MÉMO IMPRIMABLE
+    ==================================================================== -->
+    <section id="section-memo" class="hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-2xl border-2 border-slate-200 shadow-sm no-print">
+        <div>
+          <h2 class="text-xl font-extrabold text-slate-900">Fiche Mémo à conserver</h2>
+          <p class="text-slate-700 text-base">Vous pouvez imprimer cette page en gros caractères pour l'emporter chez vous.</p>
+        </div>
+        <button type="button" onclick="window.print()"
+          class="py-3.5 px-6 rounded-xl bg-blue-800 hover:bg-blue-900 text-white font-extrabold text-lg shadow-sm transition flex items-center justify-center gap-2 shrink-0">
+          <span aria-hidden="true">🖨️</span>
+          <span>Imprimer la fiche mémo</span>
+        </button>
+      </div>
+
+      <!-- Contenu de la fiche mémo proprement dite -->
+      <div class="bg-white rounded-3xl border-2 border-slate-800 p-6 sm:p-10 shadow-md space-y-8">
+        <div class="border-b-2 border-slate-300 pb-5">
+          <p class="text-sm font-bold uppercase tracking-wider text-blue-800">Atelier Numérique — Mes Repères</p>
+          <h2 class="text-3xl font-extrabold text-slate-950 mt-1">Mes 3 règles d'or pour les mots de passe</h2>
+        </div>
+
+        <!-- Règle 1 -->
+        <div class="space-y-2 print-break-avoid">
+          <h3 class="text-2xl font-extrabold text-slate-900 flex items-center gap-3">
+            <span class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-slate-900 text-white text-lg shrink-0">1</span>
+            <span>Une phrase vaut mieux qu'un mot court</span>
+          </h3>
+          <ul class="list-disc pl-12 space-y-1.5 text-slate-800">
+            <li>Choisissez une <strong>phrase-clé</strong> facile à imaginer dans votre tête (ex. : <span class="font-mono bg-slate-100 px-2 py-0.5 rounded">LeCafeDuMatinEstChaud!7</span>).</li>
+            <li>Ajoutez une <strong>majuscule</strong>, un <strong>chiffre</strong> et un <strong>signe de ponctuation</strong> (point, tiret, point d'exclamation).</li>
+            <li>Évitez les dates de naissance ou prénoms utilisés seuls.</li>
+          </ul>
+        </div>
+
+        <!-- Règle 2 -->
+        <div class="space-y-2 print-break-avoid">
+          <h3 class="text-2xl font-extrabold text-slate-900 flex items-center gap-3">
+            <span class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-slate-900 text-white text-lg shrink-0">2</span>
+            <span>Un mot de passe différent pour les comptes importants</span>
+          </h3>
+          <ul class="list-disc pl-12 space-y-1.5 text-slate-800">
+            <li>Ne réutilisez pas le même mot de passe partout, surtout sur votre <strong>boîte mail</strong> et vos <strong>comptes sensibles</strong> (banque, santé, impôts, mairie).</li>
+            <li>Votre boîte mail est la <strong>clé maîtresse</strong> : c'est elle qui permet de réinitialiser les autres codes.</li>
+          </ul>
+        </div>
+
+        <!-- Règle 3 -->
+        <div class="space-y-2 print-break-avoid">
+          <h3 class="text-2xl font-extrabold text-slate-900 flex items-center gap-3">
+            <span class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-slate-900 text-white text-lg shrink-0">3</span>
+            <span>Un coffre pour tout retrouver sans stress</span>
+          </h3>
+          <ul class="list-disc pl-12 space-y-1.5 text-slate-800">
+            <li>Un gestionnaire de mots de passe rassemble tous vos codes en sécurité.</li>
+            <li>Vous n'avez qu'un <strong>seul mot de passe maître</strong> à retenir pour l'ouvrir.</li>
+            <li>En cas d'oubli d'un code sur un site : pas de panique ! Utilisez le lien <strong>« Mot de passe oublié »</strong> ou demandez de l'aide.</li>
+          </ul>
+        </div>
+
+        <!-- Encadré bienveillant final -->
+        <div class="bg-slate-100 border-2 border-slate-400 rounded-2xl p-5 print-break-avoid">
+          <p class="font-bold text-slate-950">
+            Rappel de l'atelier : en cas de doute, on prend son temps, on lit calmement ce qui est affiché à l'écran et on n'hésite jamais à demander conseil.
+          </p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="bg-slate-100 border-t border-slate-200 py-5 px-4 text-center text-slate-600 text-base no-print">
+    Support pédagogique interactif — Jeu « Le Coffre Numérique » pour ateliers numériques seniors.
+  </footer>
+
+  <!-- =====================================================================
+       LOGIQUE JAVASCRIPT AUTONOME
+  ====================================================================== -->
+  <script>
+    // État global de l'application
+    let currentCardIndex = 0;
+    let discussionOpen = [false, false, false, false, false, false];
+
+    // État des interactions spécifiques à chaque carte
+    let card1Text = '';
+    let card2Selected = null;
+    let card3Selected = [];
+    let card4Selected = null;
+    let card6Selected = null;
+
+    // Données du coffre d'entraînement fictif
+    const vaultEntries = [
+      {
+        id: 'biblio',
+        service: 'Bibliothèque municipale',
+        category: 'Loisirs & Culture',
+        username: 'marie.martin.atelier@exemple.fr',
+        password: 'LectureAuJardin!2026',
+        revealed: false
+      },
+      {
+        id: 'mutuelle',
+        service: 'Mutuelle Santé Plus',
+        category: 'Compte sensible',
+        username: 'M-Martin-84920',
+        password: 'MaSanteProtegee#48',
+        revealed: false
+      },
+      {
+        id: 'rando',
+        service: 'Club de randonnée des Collines',
+        category: 'Association',
+        username: 'marie.rando@exemple.fr',
+        password: 'ChaussuresDeMarche.12',
+        revealed: false
+      },
+      {
+        id: 'mairie',
+        service: 'Mairie — Espace citoyen',
+        category: 'Démarches',
+        username: 'marie.martin.atelier@exemple.fr',
+        password: 'PlaceDeLaMairie-74!',
+        revealed: false
+      }
+    ];
+
+    // Définition des 6 cartes-défis
+    const cardsData = [
+      {
+        number: 1,
+        step: 'Étape 1 sur 4',
+        title: 'La phrase qui a du souffle',
+        subtitle: 'Inventer un mot de passe solide et facile à retenir',
+        situation: 'Vous voulez créer un mot de passe pour un nouveau compte, mais vous ne voulez pas un code impossible à retenir ni un code trop facile à deviner (comme votre prénom ou votre année de naissance).',
+        mission: [
+          'Choisissez une image simple de la vie quotidienne (ex. : <em>Un petit-déjeuner au soleil</em>, <em>Une balade sous les arbres</em>).',
+          'Transformez-la en <strong>phrase-clé</strong> d’au moins 12 caractères, avec une majuscule, un chiffre et un signe de ponctuation.',
+          'Testez une idée fictive dans l’atelier ci-dessous pour voir les voyants s’allumer.'
+        ],
+        discussion: 'Pourquoi la phrase « LeCafeDuMatinEstChaud!7 » est-elle beaucoup plus solide que « Soleil1952 » tout en restant facile à visualiser dans sa tête ?'
+      },
+      {
+        number: 2,
+        step: 'Étape 1 sur 4',
+        title: 'Le piège des faibles codes',
+        subtitle: 'Reconnaître ce qu’il vaut mieux éviter',
+        situation: 'Sur un carnet, un participant a noté quatre exemples de mots de passe. Certains peuvent être devinés en quelques secondes par un ordinateur.',
+        mission: [
+          'Observez les quatre propositions ci-dessous.',
+          'Cliquez sur le mot de passe qui vous semble le <strong>plus solide</strong> parmi les quatre.'
+        ],
+        discussion: 'Quel petit ajout simple permettrait de transformer le mot « Bonjour » en une phrase-clé beaucoup plus sûre sans le compliquer ?'
+      },
+      {
+        number: 3,
+        step: 'Étape 2 sur 4',
+        title: 'La chasse aux doublons',
+        subtitle: 'Repérer les mots de passe réutilisés',
+        situation: 'Mme Martin utilise <strong>exactement le même mot de passe</strong> sur quatre sites différents. Si le petit forum de mots croisés subit une fuite de données, des personnes malveillantes essaieront ce même code ailleurs.',
+        mission: [
+          'Si Mme Martin ne peut changer que <strong>deux mots de passe</strong> aujourd’hui, lesquels doit-elle protéger en priorité ?',
+          'Sélectionnez <strong>2 comptes prioritaires</strong> ci-dessous.'
+        ],
+        discussion: 'Pourquoi la boîte mail est-elle considérée comme la « clé maîtresse » de toute notre vie numérique ?'
+      },
+      {
+        number: 4,
+        step: 'Étape 2 sur 4',
+        title: 'Priorité aux bons comptes',
+        subtitle: 'Faire le tri selon l’importance du compte',
+        situation: 'On ne protège pas tous les objets de la maison de la même manière : on ferme à double tour la porte d’entrée, alors que le cabanon de jardin demande moins de précautions.',
+        mission: [
+          'Parmi les trois comptes ci-dessous, cliquez sur celui qui est le <strong>moins sensible</strong> (celui où un piratage aurait le moins de conséquences).'
+        ],
+        discussion: 'Comment peut-on s’organiser pour réserver ses mots de passe les plus solides aux comptes vraiment importants ?'
+      },
+      {
+        number: 5,
+        step: 'Étape 3 sur 4',
+        title: 'Ouvrir le coffre',
+        subtitle: 'Retrouver un identifiant dans le gestionnaire',
+        situation: 'Un gestionnaire de mots de passe fonctionne comme un coffret à clés : vous n’avez qu’<strong>un seul mot de passe maître</strong> à retenir pour ouvrir la boîte et retrouver tous les autres codes.',
+        mission: [
+          'Ouvrez le <strong>Coffre d’Entraînement</strong> grâce au bouton ci-dessous.',
+          'Utilisez le mot de passe maître affiché à l’écran pour déverrouiller le coffre.',
+          'Retrouvez le mot de passe de la <strong>Mutuelle Santé Plus</strong> et cliquez sur « Copier ».'
+        ],
+        discussion: 'Quel soulagement cela apporte-t-il au quotidien de n’avoir plus qu’un seul mot de passe principal à retenir ?'
+      },
+      {
+        number: 6,
+        step: 'Étape 4 sur 4',
+        title: 'L’oubli de la clé',
+        subtitle: 'Garder son calme en cas d’oubli',
+        situation: 'Vous voulez vous connecter à un site, mais votre mot de passe est refusé. Vous avez peur d’avoir « tout cassé » ou d’être bloqué définitivement.',
+        mission: [
+          'Choisissez la réaction la plus calme et la plus efficace parmi les trois options ci-dessous.'
+        ],
+        discussion: 'Que faut-il prévoir dès le départ avec l’animateur ou un proche de confiance pour ne jamais être bloqué si l’on oublie le mot de passe du coffre lui-même ?'
+      }
+    ];
+
+    // Gestion du changement de taille de texte (Normal / Grand)
+    function setTextSize(size) {
+      const btnNormal = document.getElementById('btn-size-normal');
+      const btnLarge = document.getElementById('btn-size-large');
+
+      if (size === 'large') {
+        document.body.style.fontSize = '22px';
+        btnLarge.className = 'px-3 py-1.5 rounded-lg text-xl font-bold bg-amber-400 text-slate-950 transition';
+        btnNormal.className = 'px-3 py-1.5 rounded-lg text-base font-bold text-white hover:bg-slate-700 transition';
+        showToast('Texte agrandi activé');
+      } else {
+        document.body.style.fontSize = '19px';
+        btnNormal.className = 'px-3 py-1.5 rounded-lg text-base font-bold bg-amber-400 text-slate-950 transition';
+        btnLarge.className = 'px-3 py-1.5 rounded-lg text-xl font-bold text-white hover:bg-slate-700 transition';
+        showToast('Taille de texte standard activée');
+      }
+    }
+
+    // Affichage d'une notification visuelle douce (sans alert)
+    let toastTimer = null;
+    function showToast(message) {
+      const banner = document.getElementById('toast-banner');
+      const msgEl = document.getElementById('toast-message');
+      msgEl.textContent = message;
+      banner.classList.remove('hidden');
+
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        banner.classList.add('hidden');
+      }, 2800);
+    }
+
+    // Navigation entre les 3 onglets principaux
+    function switchTab(tabName) {
+      const sections = ['cartes', 'coffre', 'memo'];
+      sections.forEach(name => {
+        const sec = document.getElementById(`section-${name}`);
+        const btn = document.getElementById(`tab-${name}`);
+        if (name === tabName) {
+          sec.classList.remove('hidden');
+          btn.className = 'tab-btn flex items-center justify-center gap-2.5 py-3.5 px-4 rounded-xl font-bold text-lg border-2 border-blue-800 bg-blue-800 text-white shadow-sm transition focus:outline-none focus:ring-4 focus:ring-blue-300';
+        } else {
+          sec.classList.add('hidden');
+          btn.className = 'tab-btn flex items-center justify-center gap-2.5 py-3.5 px-4 rounded-xl font-bold text-lg border-2 border-slate-300 bg-slate-50 text-slate-900 hover:bg-slate-100 transition focus:outline-none focus:ring-4 focus:ring-blue-300';
+        }
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Navigation entre les 6 cartes-défis
+    function goToCard(index) {
+      if (index < 0 || index >= cardsData.length) return;
+      currentCardIndex = index;
+      renderCard();
+    }
+
+    function prevCard() {
+      if (currentCardIndex > 0) {
+        currentCardIndex--;
+        renderCard();
+      }
+    }
+
+    function nextCard() {
+      if (currentCardIndex < cardsData.length - 1) {
+        currentCardIndex++;
+        renderCard();
+      }
+    }
+
+    function toggleDiscussion(index) {
+      discussionOpen[index] = !discussionOpen[index];
+      renderCard();
+    }
+
+    // Rendu de la zone interactive propre à chaque carte
+    function renderCardInteractiveArea(index) {
+      // CARTE 1 : Atelier phrase-clé avec voyants bienveillants
+      if (index === 0) {
+        const hasLength = card1Text.length >= 12;
+        const hasUpper = /[A-ZÀ-ÖØ-Þ]/.test(card1Text);
+        const hasDigit = /[0-9]/.test(card1Text);
+        const hasPunct = /[^a-zA-ZÀ-ÿ0-9\s]/.test(card1Text);
+        const allGood = hasLength && hasUpper && hasDigit && hasPunct;
+
+        return `
+          <div class="bg-slate-50 border-2 border-slate-300 rounded-2xl p-5 space-y-4">
+            <div class="bg-amber-100 border-l-4 border-amber-600 p-3.5 rounded-r-xl text-amber-950 text-base font-semibold">
+              ⚠️ Rappel sécurité : inventez une <strong>phrase fictive d'exercice</strong> (n'écrivez jamais votre vrai mot de passe personnel ici).
+            </div>
+
+            <div>
+              <label for="card1-input" class="block font-bold text-slate-900 mb-2">
+                Essayez une phrase-clé fictive :
+              </label>
+              <div class="flex flex-col sm:flex-row gap-3">
+                <input type="text" id="card1-input" value="${escapeHtml(card1Text)}" oninput="updateCard1Input(this.value)"
+                  placeholder="Ex. LeCafeDuMatinEstChaud!7"
+                  class="flex-1 px-4 py-3.5 rounded-xl border-2 border-slate-400 bg-white font-mono text-lg focus:border-blue-800 focus:outline-none focus:ring-4 focus:ring-blue-200">
+                <button type="button" onclick="insertExamplePhrase()"
+                  class="py-3 px-4 rounded-xl border-2 border-blue-800 text-blue-900 bg-blue-50 hover:bg-blue-100 font-bold text-base transition">
+                  Voir un exemple
+                </button>
+              </div>
+            </div>
+
+            <!-- 4 voyants pédagogiques -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+              ${renderIndicator(hasLength, `Au moins 12 caractères (${card1Text.length}/12)`)}
+              ${renderIndicator(hasUpper, 'Une lettre MAJUSCULE')}
+              ${renderIndicator(hasDigit, 'Un chiffre (0 à 9)')}
+              ${renderIndicator(hasPunct, 'Un signe (!, ?, ., -, #...)')}
+            </div>
+
+            ${allGood ? `
+              <div class="bg-emerald-100 border-2 border-emerald-600 text-emerald-950 p-4 rounded-xl font-bold">
+                Bravo ! Cette phrase-clé est longue, variée et facile à retenir grâce à l'image qu'elle évoque.
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }
+
+      // CARTE 2 : Choix du mot de passe le plus solide
+      if (index === 1) {
+        const options = [
+          { id: '123456', label: '123456' },
+          { id: 'Bonjour', label: 'Bonjour' },
+          { id: 'Maman1950', label: 'Maman1950' },
+          { id: 'Jai2ChatsEt1JardinFleuri.', label: 'Jai2ChatsEt1JardinFleuri.' }
+        ];
+
+        let feedback = '';
+        if (card2Selected === 'Jai2ChatsEt1JardinFleuri.') {
+          feedback = `
+            <div class="bg-emerald-100 border-2 border-emerald-600 text-emerald-950 p-4 rounded-xl space-y-1">
+              <p class="font-extrabold">Exactement ! C'est le plus solide.</p>
+              <p>Il contient 25 caractères, des majuscules, des chiffres et un point final. À l'inverse, <span class="font-mono">123456</span> est deviné en moins d'une seconde.</p>
+            </div>`;
+        } else if (card2Selected) {
+          feedback = `
+            <div class="bg-amber-100 border-2 border-amber-500 text-amber-950 p-4 rounded-xl space-y-1">
+              <p class="font-extrabold">Pas encore tout à fait !</p>
+              <p>Ce code est trop court ou contient une date de naissance facile à deviner. Cherchez la phrase la plus longue avec un signe de ponctuation.</p>
+            </div>`;
+        }
+
+        return `
+          <div class="bg-slate-50 border-2 border-slate-300 rounded-2xl p-5 space-y-4">
+            <p class="font-bold text-slate-900">Cliquez sur le mot de passe le plus solide :</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              ${options.map(opt => {
+                const isSelected = card2Selected === opt.id;
+                const style = isSelected
+                  ? 'border-blue-800 bg-blue-100 text-blue-950 ring-2 ring-blue-400'
+                  : 'border-slate-300 bg-white text-slate-900 hover:bg-slate-100';
+                return `
+                  <button type="button" onclick="selectCard2('${opt.id}')"
+                    class="p-4 rounded-xl border-2 font-mono font-bold text-left text-lg transition ${style}">
+                    ${opt.label}
+                  </button>`;
+              }).join('')}
+            </div>
+            ${feedback}
+          </div>
+        `;
+      }
+
+      // CARTE 3 : Sélection des 2 comptes prioritaires de Mme Martin
+      if (index === 2) {
+        const accounts = [
+          { id: 'mail', label: 'Sa boîte mail personnelle' },
+          { id: 'commande', label: 'Un site de commande en ligne' },
+          { id: 'usager', label: 'Son espace usager (impôts, mutuelle, mairie)' },
+          { id: 'forum', label: 'Un forum de mots croisés' }
+        ];
+
+        const hasMail = card3Selected.includes('mail');
+        const hasUsager = card3Selected.includes('usager');
+        let feedback = '';
+
+        if (card3Selected.length === 2) {
+          if (hasMail && hasUsager) {
+            feedback = `
+              <div class="bg-emerald-100 border-2 border-emerald-600 text-emerald-950 p-4 rounded-xl space-y-1">
+                <p class="font-extrabold">Parfait ! Vous avez visé juste.</p>
+                <p>La <strong>boîte mail</strong> permet de réinitialiser tous les autres mots de passe, et l'<strong>espace usager</strong> contient des données personnelles et administratives très sensibles.</p>
+              </div>`;
+          } else {
+            feedback = `
+              <div class="bg-amber-100 border-2 border-amber-500 text-amber-950 p-4 rounded-xl space-y-1">
+                <p class="font-extrabold">Bonne réflexion, mais on peut faire encore plus sûr :</p>
+                <p>En priorité absolue, on protège la <strong>boîte mail personnelle</strong> (qui sert à récupérer les autres comptes) et l'<strong>espace usager</strong> (impôts, mutuelle, mairie).</p>
+              </div>`;
+          }
+        }
+
+        return `
+          <div class="bg-slate-50 border-2 border-slate-300 rounded-2xl p-5 space-y-4">
+            <p class="font-bold text-slate-900">Sélectionnez 2 comptes prioritaires (${card3Selected.length}/2 choisis) :</p>
+            <div class="grid grid-cols-1 gap-3">
+              ${accounts.map(acc => {
+                const active = card3Selected.includes(acc.id);
+                const style = active
+                  ? 'border-blue-800 bg-blue-100 text-blue-950'
+                  : 'border-slate-300 bg-white text-slate-900 hover:bg-slate-100';
+                return `
+                  <button type="button" onclick="toggleCard3('${acc.id}')"
+                    class="p-4 rounded-xl border-2 font-bold text-left flex items-center justify-between gap-3 transition ${style}">
+                    <span>${acc.label}</span>
+                    <span class="text-xl font-extrabold">${active ? '☑' : '☐'}</span>
+                  </button>`;
+              }).join('')}
+            </div>
+            ${feedback}
+          </div>
+        `;
+      }
+
+      // CARTE 4 : Identifier le compte le moins sensible
+      if (index === 3) {
+        const items = [
+          { id: 'mail', label: 'A. Ma boîte mail principale' },
+          { id: 'recettes', label: 'B. Un site de recettes de cuisine (sans carte bancaire enregistrée)' },
+          { id: 'sante', label: 'C. Mon espace santé, banque ou démarche administrative' }
+        ];
+
+        let feedback = '';
+        if (card4Selected === 'recettes') {
+          feedback = `
+            <div class="bg-emerald-100 border-2 border-emerald-600 text-emerald-950 p-4 rounded-xl space-y-1">
+              <p class="font-extrabold">Tout à fait !</p>
+              <p>Le site de recettes sans carte bancaire est le moins sensible (c'est le « cabanon de jardin »). En revanche, la boîte mail et l'espace santé/banque sont la porte d'entrée principale de la maison.</p>
+            </div>`;
+        } else if (card4Selected) {
+          feedback = `
+            <div class="bg-amber-100 border-2 border-amber-500 text-amber-950 p-4 rounded-xl space-y-1">
+              <p class="font-extrabold">Attention, ce compte est très sensible !</p>
+              <p>Si quelqu'un accède à votre boîte mail ou à votre espace santé/banque, les conséquences sont importantes. Quel compte ne contient ni argent ni courrier privé ?</p>
+            </div>`;
+        }
+
+        return `
+          <div class="bg-slate-50 border-2 border-slate-300 rounded-2xl p-5 space-y-4">
+            <p class="font-bold text-slate-900">Cliquez sur le compte le moins sensible :</p>
+            <div class="grid grid-cols-1 gap-3">
+              ${items.map(it => {
+                const active = card4Selected === it.id;
+                const style = active
+                  ? 'border-blue-800 bg-blue-100 text-blue-950'
+                  : 'border-slate-300 bg-white text-slate-900 hover:bg-slate-100';
+                return `
+                  <button type="button" onclick="selectCard4('${it.id}')"
+                    class="p-4 rounded-xl border-2 font-bold text-left transition ${style}">
+                    ${it.label}
+                  </button>`;
+              }).join('')}
+            </div>
+            ${feedback}
+          </div>
+        `;
+      }
+
+      // CARTE 5 : Lien direct vers le Coffre d'Entraînement
+      if (index === 4) {
+        return `
+          <div class="bg-blue-50 border-2 border-blue-300 rounded-2xl p-6 text-center space-y-4">
+            <p class="font-bold text-blue-950">
+              Prêt à essayer ? Cliquez sur le bouton ci-dessous pour passer à l'atelier pratique du coffre :
+            </p>
+            <button type="button" onclick="switchTab('coffre')"
+              class="py-4 px-7 rounded-2xl bg-blue-800 hover:bg-blue-900 text-white font-extrabold text-lg shadow-md transition inline-flex items-center gap-3">
+              <span>🔓 Ouvrir le Coffre d'Entraînement</span>
+            </button>
+          </div>
+        `;
+      }
+
+      // CARTE 6 : QCM L'oubli de la clé
+      if (index === 5) {
+        const choices = [
+          {
+            id: 'A',
+            label: 'Option A : Créer un deuxième compte avec une autre adresse mail en laissant l’ancien à l’abandon.'
+          },
+          {
+            id: 'B',
+            label: 'Option B : Cliquer sur « Mot de passe oublié » pour recevoir un lien de réinitialisation sur sa boîte mail.'
+          },
+          {
+            id: 'C',
+            label: 'Option C : Réessayer vingt fois de suite au hasard en espérant que cela passe.'
+          }
+        ];
+
+        let feedback = '';
+        if (card6Selected === 'B') {
+          feedback = `
+            <div class="bg-emerald-100 border-2 border-emerald-600 text-emerald-950 p-4 rounded-xl space-y-1">
+              <p class="font-extrabold">Excellente réaction !</p>
+              <p>Le bouton <strong>« Mot de passe oublié »</strong> est prévu exactement pour cela. Vous recevez un message sur votre boîte mail qui vous permet de choisir un nouveau mot de passe en toute sécurité.</p>
+            </div>`;
+        } else if (card6Selected === 'A') {
+          feedback = `
+            <div class="bg-amber-100 border-2 border-amber-500 text-amber-950 p-4 rounded-xl space-y-1">
+              <p class="font-extrabold">Évitez de multiplier les comptes en double :</p>
+              <p>Créer un nouveau compte risque de vous faire perdre votre historique et d'embrouiller vos accès. Il est bien plus simple de réinitialiser le mot de passe existant.</p>
+            </div>`;
+        } else if (card6Selected === 'C') {
+          feedback = `
+            <div class="bg-amber-100 border-2 border-amber-500 text-amber-950 p-4 rounded-xl space-y-1">
+              <p class="font-extrabold">Prenez une pause avant de bloquer l'accès :</p>
+              <p>Après plusieurs essais erronés, le site risque de bloquer temporairement la connexion par sécurité. Mieux vaut utiliser l'aide prévue en cas d'oubli.</p>
+            </div>`;
+        }
+
+        return `
+          <div class="bg-slate-50 border-2 border-slate-300 rounded-2xl p-5 space-y-4">
+            <p class="font-bold text-slate-900">Quelle est la meilleure réaction ?</p>
+            <div class="grid grid-cols-1 gap-3">
+              ${choices.map(ch => {
+                const active = card6Selected === ch.id;
+                const style = active
+                  ? 'border-blue-800 bg-blue-100 text-blue-950'
+                  : 'border-slate-300 bg-white text-slate-900 hover:bg-slate-100';
+                return `
+                  <button type="button" onclick="selectCard6('${ch.id}')"
+                    class="p-4 rounded-xl border-2 font-bold text-left transition ${style}">
+                    ${ch.label}
+                  </button>`;
+              }).join('')}
+            </div>
+            ${feedback}
+          </div>
+        `;
+      }
+
+      return '';
+    }
+
+    function renderIndicator(isOk, text) {
+      if (isOk) {
+        return `
+          <div class="flex items-center gap-2.5 bg-emerald-100 border-2 border-emerald-500 text-emerald-950 px-3.5 py-2.5 rounded-xl font-bold text-base">
+            <span class="text-xl" aria-hidden="true">✓</span>
+            <span>${text}</span>
+          </div>`;
+      }
+      return `
+        <div class="flex items-center gap-2.5 bg-white border-2 border-slate-300 text-slate-600 px-3.5 py-2.5 rounded-xl font-medium text-base">
+          <span class="text-xl" aria-hidden="true">○</span>
+          <span>${text}</span>
+        </div>`;
+    }
+
+    // Actions interactives des cartes
+    function updateCard1Input(val) {
+      card1Text = val;
+      const cursorPos = document.getElementById('card1-input')?.selectionStart || val.length;
+      renderCard();
+      const input = document.getElementById('card1-input');
+      if (input) {
+        input.focus();
+        input.setSelectionRange(cursorPos, cursorPos);
+      }
+    }
+
+    function insertExamplePhrase() {
+      card1Text = 'LeCafeDuMatinEstChaud!7';
+      renderCard();
+    }
+
+    function selectCard2(id) {
+      card2Selected = id;
+      renderCard();
+    }
+
+    function toggleCard3(id) {
+      if (card3Selected.includes(id)) {
+        card3Selected = card3Selected.filter(item => item !== id);
+      } else {
+        if (card3Selected.length >= 2) {
+          card3Selected.shift();
+        }
+        card3Selected.push(id);
+      }
+      renderCard();
+    }
+
+    function selectCard4(id) {
+      card4Selected = id;
+      renderCard();
+    }
+
+    function selectCard6(id) {
+      card6Selected = id;
+      renderCard();
+    }
+
+    // Affichage complet de la carte courante
+    function renderCard() {
+      const card = cardsData[currentCardIndex];
+      const container = document.getElementById('card-container');
+      const badge = document.getElementById('card-step-badge');
+
+      badge.textContent = card.step;
+
+      // Mise à jour des pastilles numérotées
+      for (let i = 0; i < cardsData.length; i++) {
+        const pill = document.getElementById(`pill-${i}`);
+        if (i === currentCardIndex) {
+          pill.className = 'card-pill py-3 rounded-xl font-extrabold text-xl border-2 border-blue-800 bg-blue-800 text-white shadow-sm transition';
+        } else {
+          pill.className = 'card-pill py-3 rounded-xl font-extrabold text-xl border-2 border-slate-300 bg-slate-50 text-slate-900 hover:bg-slate-100 transition';
+        }
+      }
+
+      // Mise à jour des boutons Précédent / Suivant
+      document.getElementById('btn-prev-card').disabled = currentCardIndex === 0;
+      document.getElementById('btn-next-card').disabled = currentCardIndex === cardsData.length - 1;
+
+      const isDiscOpen = discussionOpen[currentCardIndex];
+
+      container.innerHTML = `
+        <div class="bg-slate-900 text-white p-6 sm:p-8">
+          <div class="flex items-center gap-3 mb-2">
+            <span class="bg-amber-400 text-slate-950 font-extrabold px-3.5 py-1 rounded-xl text-base uppercase tracking-wide">
+              Carte Défi n° ${card.number}
+            </span>
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold">${card.title}</h2>
+          <p class="text-slate-200 text-lg mt-1">${card.subtitle}</p>
+        </div>
+
+        <div class="p-6 sm:p-8 space-y-6">
+          <!-- Situation -->
+          <div class="space-y-2">
+            <h3 class="text-lg font-extrabold text-blue-900 uppercase tracking-wide">La situation</h3>
+            <p class="text-slate-800 leading-relaxed">${card.situation}</p>
+          </div>
+
+          <!-- Mission -->
+          <div class="space-y-2">
+            <h3 class="text-lg font-extrabold text-blue-900 uppercase tracking-wide">Votre mission en binôme</h3>
+            <ol class="list-decimal pl-6 space-y-2 text-slate-900">
+              ${card.mission.map(item => `<li>${item}</li>`).join('')}
+            </ol>
+          </div>
+
+          <!-- Zone interactive -->
+          ${renderCardInteractiveArea(currentCardIndex)}
+
+          <!-- Piste de discussion dépliable -->
+          <div class="pt-2 border-t-2 border-slate-200">
+            <button type="button" onclick="toggleDiscussion(${currentCardIndex})"
+              aria-expanded="${isDiscOpen}"
+              class="w-full py-3.5 px-5 rounded-xl border-2 border-slate-300 bg-slate-100 hover:bg-slate-200 text-slate-900 font-bold text-left flex items-center justify-between gap-3 transition">
+              <span>💬 ${isDiscOpen ? 'Masquer' : 'Afficher'} la piste de discussion pour le binôme / l'animateur</span>
+              <span class="text-xl font-extrabold">${isDiscOpen ? '−' : '+'}</span>
+            </button>
+            ${isDiscOpen ? `
+              <div class="mt-3 bg-indigo-50 border-2 border-indigo-200 rounded-xl p-5 text-indigo-950">
+                <p class="font-bold mb-1">Question d'échange :</p>
+                <p>${card.discussion}</p>
+              </div>
+            ` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    // =====================================================================
+    // LOGIQUE DU COFFRE D'ENTRAÎNEMENT FICTIF
+    // =====================================================================
+    function fillMasterPassword() {
+      const input = document.getElementById('master-pwd-input');
+      input.value = 'Soleil-Montagne-2026!';
+      document.getElementById('vault-error').classList.add('hidden');
+      input.focus();
+    }
+
+    function unlockVault(event) {
+      event.preventDefault();
+      const input = document.getElementById('master-pwd-input');
+      const errorBox = document.getElementById('vault-error');
+      const val = input.value.trim();
+
+      if (val === 'Soleil-Montagne-2026!') {
+        errorBox.classList.add('hidden');
+        document.getElementById('vault-locked').classList.add('hidden');
+        document.getElementById('vault-unlocked').classList.remove('hidden');
+        renderVaultEntries();
+        showToast('Coffre numérique déverrouillé !');
+      } else {
+        errorBox.classList.remove('hidden');
+      }
+    }
+
+    function lockVault() {
+      // On masque tous les mots de passe avant de refermer
+      vaultEntries.forEach(entry => entry.revealed = false);
+      document.getElementById('master-pwd-input').value = '';
+      document.getElementById('vault-unlocked').classList.add('hidden');
+      document.getElementById('vault-locked').classList.remove('hidden');
+      showToast('Coffre refermé en sécurité');
+    }
+
+    function toggleVaultEntryPassword(id) {
+      const entry = vaultEntries.find(e => e.id === id);
+      if (entry) {
+        entry.revealed = !entry.revealed;
+        renderVaultEntries();
+      }
+    }
+
+    // Copie fiable dans un environnement iframe (utilisation de document.execCommand)
+    function copyVaultPassword(id) {
+      const entry = vaultEntries.find(e => e.id === id);
+      if (!entry) return;
+
+      const tempInput = document.createElement('textarea');
+      tempInput.value = entry.password;
+      tempInput.setAttribute('readonly', '');
+      tempInput.style.position = 'absolute';
+      tempInput.style.left = '-9999px';
+      document.body.appendChild(tempInput);
+      tempInput.select();
+
+      try {
+        document.execCommand('copy');
+        showToast(`Mot de passe « ${entry.service} » copié !`);
+      } catch (err) {
+        showToast('Impossible de copier automatiquement, affichez le code pour le lire.');
+      }
+
+      document.body.removeChild(tempInput);
+    }
+
+    function renderVaultEntries() {
+      const list = document.getElementById('vault-entries-list');
+      list.innerHTML = vaultEntries.map(entry => {
+        const displayPwd = entry.revealed ? entry.password : '••••••••••••••••';
+        return `
+          <div class="border-2 border-slate-300 rounded-2xl p-5 bg-slate-50 flex flex-col gap-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <span class="inline-block text-sm font-bold text-blue-900 bg-blue-100 px-3 py-0.5 rounded-full mb-1">
+                  ${entry.category}
+                </span>
+                <h4 class="text-xl font-extrabold text-slate-950">${entry.service}</h4>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 bg-white p-4 rounded-xl border border-slate-200">
+              <div>
+                <span class="block text-sm font-bold text-slate-500 uppercase">Identifiant</span>
+                <span class="font-mono text-base sm:text-lg text-slate-900 break-all">${entry.username}</span>
+              </div>
+              <div>
+                <span class="block text-sm font-bold text-slate-500 uppercase">Mot de passe</span>
+                <span class="font-mono text-base sm:text-lg font-bold text-slate-950 break-all">${displayPwd}</span>
+              </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-3">
+              <button type="button" onclick="toggleVaultEntryPassword('${entry.id}')"
+                class="flex-1 py-3 px-4 rounded-xl border-2 border-slate-400 bg-white hover:bg-slate-100 text-slate-900 font-bold text-base transition">
+                ${entry.revealed ? '🙈 Masquer le code' : '👁️ Afficher le code'}
+              </button>
+              <button type="button" onclick="copyVaultPassword('${entry.id}')"
+                class="flex-1 py-3 px-4 rounded-xl border-2 border-blue-800 bg-blue-800 hover:bg-blue-900 text-white font-bold text-base transition">
+                📋 Copier le mot de passe
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    // Initialisation au chargement de la page
+    window.addEventListener('DOMContentLoaded', () => {
+      renderCard();
+    });
+  </script>
+</body>
+</html>
